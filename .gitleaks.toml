@@ -1,0 +1,19 @@
+title = "gitleaks config"
+
+# ignora pastas padrão do spring
+[allowlist]
+paths = [
+  "node_modules/",
+  "build/",
+  "coverage/",
+  "logs/",
+  "docs/",
+]
+
+# Exemplo de falso positivo (o git leaks vai ignorar essa credencial)
+
+#regexes = [
+#  '''(?i)example_api_key_[0-9a-f]{16}'''
+#]
+
+

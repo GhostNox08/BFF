@@ -1,0 +1,41 @@
+services:
+  interpret-bff:
+    build:
+      context: .
+#      args: 
+#        JAVA_OPTS: ${JAVA_OPTS}
+    image: interpret-bff:0.0.1
+    container_name: interpret-bff
+    environment:
+#      - JAVA_OPTS=${JAVA_OPTS} # comentar se estiver na MackCloud
+      - FRONTEND_URL=${FRONTEND_URL}
+      - BACKEND_URL=${BACKEND_URL}
+#      - REDIS_HOST=${REDIS_HOST} # no ambiente dev
+      - REDIS_HOST=10.141.0.103 # no ambiente da MackCloud.
+      - REDIS_PORT=${REDIS_PORT}
+      - KEYCLOAK_URL=${KEYCLOAK_URL}
+      - BFF_URL=${BFF_URL}
+      - KEYCLOAK_CLIENT_SECRET=${KEYCLOAK_CLIENT_SECRET}
+      #- KEYCLOAK_REDIRECT_URI=${KEYCLOAK_REDIRECT_URI}
+      #- KEYCLOAK_ISSUER_URI=${KEYCLOAK_ISSUER_URI} 
+    ports:
+#      - "8080:8080"  # comentar se estiver na MackCloud
+      - "8090:8080"  # para uso na MackCloud
+    restart: unless-stopped
+
+    networks:
+      - interpret-network
+
+  redis:
+    image: redis:8.0.1
+    container_name: interpret-bff-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+    networks:
+      - interpret-network
+
+networks:
+  interpret-network:
+    name: interpret-network

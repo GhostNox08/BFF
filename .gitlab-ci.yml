@@ -1,0 +1,35 @@
+stages: [security]
+
+variables:
+  GITLEAKS_IMAGE: "zricethezav/gitleaks:latest"
+
+gitleaks:detect:
+  stage: security
+  image: $GITLEAKS_IMAGE
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
+    - if: $CI_PIPELINE_SOURCE == "push"
+  script:
+    - gitleaks detect --source . --no-banner --redact \
+        --report-format json --report-path gitleaks-report.json \
+        $(test -f .gitleaks.toml && echo --config=.gitleaks.toml)
+  artifacts:
+    when: always
+    paths: [gitleaks-report.json]
+    expire_in: 7 days
+
+gitleaks:full-history:
+  stage: security
+  image: $GITLEAKS_IMAGE
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  script:
+    - git fetch --unshallow || true
+    - gitleaks detect --source . --no-banner --redact \
+        --report-format json --report-path gitleaks-report.json \
+        $(test -f .gitleaks.toml && echo --config=.gitleaks.toml)
+  artifacts:
+    when: always
+    paths: [gitleaks-report.json]
+    expire_in: 14 days
